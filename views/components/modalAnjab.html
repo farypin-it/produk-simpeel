@@ -1,0 +1,534 @@
+<!-- ==========================================================================
+     MODALS MODUL ANJAB & ABK (BOOTSTRAP 5)
+     ========================================================================== -->
+
+<!-- 1. MODAL TAMBAH KAMAR TAHUN BARU (SHARDING PER TAHUN) -->
+<div aria-hidden="true" class="modal fade" id="ajbModalTambahTahun" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white py-3">
+                <h6 class="modal-title fw-bold">
+                    <i class="fas fa-folder-plus me-2"></i>Tambah Kamar Tahun Baru (Sharding)
+                </h6>
+                <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <form onsubmit="AnjabApp.handleCreateYearRoom(event)">
+                <div class="modal-body small">
+                    <div class="alert alert-info py-2 small mb-3">
+                        <i class="fas fa-info-circle me-1"></i>Otomatis membuat <strong>file Spreadsheet terpisah</strong> di dalam folder Google Drive yang sama dengan Sheet Induk SiMPeEL (atau file SQLite terpisah pada mode Offline).
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tahun Analisis *</label>
+                        <input class="form-control fw-bold" id="ajb-yr-tahun" max="2100" min="2000"
+                            oninput="AnjabApp.onYearInputChanged()" required type="number" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nama Kamar Tahun *</label>
+                        <input class="form-control fw-semibold" id="ajb-yr-nama" required type="text" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sumber Struktur Jabatan, Rombel &amp; Mapel</label>
+                        <select class="form-select fw-semibold" id="ajb-yr-copy-from"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Deskripsi / Keterangan</label>
+                        <input class="form-control" id="ajb-yr-deskripsi" placeholder="Penyusunan AnJab &amp; ABK ASN" type="text" />
+                    </div>
+                    <div class="form-check mb-2">
+                        <input checked class="form-check-input" id="ajb-yr-pull-simpeel" type="checkbox" />
+                        <label class="form-check-label fw-bold text-primary" for="ajb-yr-pull-simpeel">
+                            Tarik otomatis daftar Pegawai Aktif terbaru beserta status pangkat/jabatan terakhir dari SiMPeEL
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" id="ajb-yr-is-public" type="checkbox" />
+                        <label class="form-check-label" for="ajb-yr-is-public">
+                            Jadikan sebagai Kamar Tahun Utama
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal" type="button">Batal</button>
+                    <button class="btn btn-sm btn-primary fw-bold px-3" id="ajb-btn-submit-year" type="submit">
+                        <i class="fas fa-plus me-1"></i>Buat Kamar Tahun
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 2. MODAL CRUD MASTER DATA JABATAN -->
+<div aria-hidden="true" class="modal fade" id="ajbModalJabatan" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white py-3">
+                <div>
+                    <h6 class="modal-title fw-bold mb-0" id="ajb-mj-modal-title">Tambah / Edit Master Jabatan</h6>
+                    <small class="text-white-50">Sesuai Nomenklatur SK / Regulasi ASN (Kepmenpan-RB 11/2024 &amp; JF Guru/Tendik)</small>
+                </div>
+                <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <form id="ajb-form-jabatan" onsubmit="AnjabApp.handleSaveJabatan(event)">
+                <div class="modal-body small">
+                    <input id="ajb-mj-id" type="hidden" />
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Kelompok Jabatan *</label>
+                            <select class="form-select form-select-sm fw-bold" id="ajb-mj-kategori"
+                                onchange="AnjabApp.onChangeJabatanKategori()">
+                                <option value="Kepala Sekolah">Kepala Sekolah</option>
+                                <option selected value="Guru">Guru</option>
+                                <option value="Tendik">Tendik (Kepala TU, Staf TU, &amp; JF Tendik)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Sub-Jenis Jabatan *</label>
+                            <select class="form-select form-select-sm fw-semibold" id="ajb-mj-subkategori"
+                                onchange="AnjabApp.onChangeJabatanSubKategori()"></select>
+                        </div>
+                    </div>
+
+                    <!-- Builder Guru -->
+                    <div class="p-3 rounded bg-light border mb-3" id="ajb-mj-guru-builder">
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-primary mb-1">
+                                    <i class="fas fa-book-open me-1"></i>Ambil dari Daftar Mata Pelajaran
+                                </label>
+                                <select class="form-select form-select-sm fw-semibold" id="ajb-mj-pick-mapel"
+                                    onchange="AnjabApp.onPickGuruMapelOrJenjang()"></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-primary mb-1">
+                                    <i class="fas fa-medal me-1"></i>Jenjang Jabatan Fungsional Guru
+                                </label>
+                                <select class="form-select form-select-sm fw-semibold" id="ajb-mj-pick-jenjang"
+                                    onchange="AnjabApp.onPickGuruMapelOrJenjang()"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded bg-light border mb-3">
+                        <label class="form-label fw-bold mb-1">Nama Jabatan SK / Regulasi *</label>
+                        <select class="form-select form-select-sm mb-2 fw-semibold" id="ajb-mj-select-sk"
+                            onchange="AnjabApp.onSelectPresetSkRegulasi()"></select>
+                        <input class="form-control form-control-sm fw-bold" id="ajb-mj-nama"
+                            placeholder="Contoh: Guru Matematika Ahli Pertama / Pengolah Data dan Informasi" required type="text" />
+                    </div>
+
+                    <div class="p-3 rounded bg-light border mb-3">
+                        <label class="form-label fw-bold mb-1">Nama Jabatan Tugas (Penugasan di Sekolah) *</label>
+                        <select class="form-select form-select-sm mb-2 fw-semibold" id="ajb-mj-select-tugas"
+                            onchange="AnjabApp.onSelectPresetJabatanTugas()"></select>
+                        <input class="form-control form-control-sm fw-semibold" id="ajb-mj-nama-anjab"
+                            placeholder="Contoh: Guru Mapel Matematika / Operator Dapodik" required type="text" />
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Kelas Jabatan</label>
+                            <input class="form-control form-control-sm fw-bold text-center" id="ajb-mj-kelas" type="text" value="8" />
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label fw-bold">Kualifikasi Pendidikan Minimal *</label>
+                            <input class="form-control form-control-sm" id="ajb-mj-pendidikan"
+                                placeholder="S-1 / D-IV di bidang yang relevan" required type="text" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Ikhtisar Tugas Jabatan *</label>
+                            <textarea class="form-control form-control-sm" id="ajb-mj-ikhtisar" required rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal" type="button">Batal</button>
+                    <button class="btn btn-sm btn-primary fw-bold px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Simpan Jabatan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 3. MODAL PENUGASAN FORMASI & BEBAN KERJA PEGAWAI ANJAB -->
+<div aria-hidden="true" class="modal fade" id="ajbModalPenugasanPegawai" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white py-3">
+                <div>
+                    <h6 class="modal-title fw-bold mb-0" id="ajb-peg-modal-title">Atur Formasi &amp; Beban Kerja Pegawai</h6>
+                    <small class="text-white-50">Data utama pegawai diambil otomatis dari Data Induk Pegawai SiMPeEL (tanda "-" berarti belum diisi)</small>
+                </div>
+                <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <form id="ajb-form-pegawai" onsubmit="AnjabApp.handleSavePenugasanPegawai(event)">
+                <div class="modal-body small">
+                    <input id="ajb-peg-id" type="hidden" />
+                    <!-- Identitas & Status Terakhir (Read-Only dari Data Pegawai SiMPeEL) -->
+                    <div class="p-3 rounded bg-light border mb-3">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <div class="fw-bold text-primary">
+                                <i class="fas fa-id-badge me-1"></i>Data Utama Pegawai (Sesuai Data Pegawai SiMPeEL)
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary py-0 px-2" id="ajb-btn-goto-edit-pegawai"
+                                onclick="AnjabApp.openEditInSimpeelPegawai()" type="button">
+                                <i class="fas fa-user-edit me-1"></i>Lengkapi di Data Pegawai
+                            </button>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label mb-1 fw-bold">Nama Lengkap</label>
+                                <input class="form-control form-control-sm fw-bold bg-white" id="ajb-peg-nama" readonly type="text" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label mb-1 fw-bold">NIP / NI PPPK</label>
+                                <input class="form-control form-control-sm bg-white" id="ajb-peg-nip" readonly type="text" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label mb-1 fw-bold">NIK</label>
+                                <input class="form-control form-control-sm bg-white" id="ajb-peg-nik" readonly type="text" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label mb-1 fw-bold">Status Pegawai</label>
+                                <input class="form-control form-control-sm fw-bold bg-white" id="ajb-peg-status" readonly type="text" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label mb-1 fw-bold">Pangkat / Gol. Terakhir</label>
+                                <input class="form-control form-control-sm bg-white" id="ajb-peg-golongan" readonly type="text" />
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label mb-1 fw-bold">Nama Jabatan (Data Pegawai)</label>
+                                <input class="form-control form-control-sm fw-semibold bg-white" id="ajb-peg-jabatan-simpeel" readonly type="text" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label mb-1 fw-bold">Pendidikan &amp; Jurusan Terakhir</label>
+                                <input class="form-control form-control-sm bg-white" id="ajb-peg-pendidikan-gabung" readonly type="text" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label mb-1 fw-bold">Sertifikasi (Data Pegawai)</label>
+                                <input class="form-control form-control-sm bg-white" id="ajb-peg-sertifikasi" readonly type="text" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Penempatan Formasi AnJab & JTM -->
+                    <div class="p-3 rounded border border-primary bg-white">
+                        <div class="fw-bold text-primary mb-2">
+                            <i class="fas fa-sitemap me-1"></i>Pengaturan Formasi ABK &amp; Beban Kerja Tahun Ini
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label mb-1 fw-bold">Kelompok Formasi</label>
+                                <select class="form-select form-select-sm fw-bold" id="ajb-peg-kategori"
+                                    onchange="AnjabApp.onChangePegawaiKategori()">
+                                    <option value="-">- (Belum Diisi / Pilih)</option>
+                                    <option value="Kepala Sekolah">Kepala Sekolah</option>
+                                    <option value="Guru">Guru</option>
+                                    <option value="Tendik">Tendik</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label mb-1 fw-bold">Formasi Master Jabatan AnJab (Bezetting B)</label>
+                                <select class="form-select form-select-sm fw-bold text-primary" id="ajb-peg-jabatan-id"></select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label mb-1 fw-bold">JTM Tatap Muka Aktual (JP/Mg)</label>
+                                <input class="form-control form-control-sm fw-bold text-center" id="ajb-peg-jtm" max="60" min="0"
+                                    oninput="AnjabApp.recalcPegawaiTotalJpLive()" type="number" value="0" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label mb-1 fw-bold">Ekuivalensi Tugas Tambahan (JP)</label>
+                                <input class="form-control form-control-sm fw-bold text-center" id="ajb-peg-ekv-jp" max="40" min="0"
+                                    oninput="AnjabApp.recalcPegawaiTotalJpLive()" type="number" value="0" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label mb-1 fw-bold">Tugas Tambahan Utama (Dapodik)</label>
+                                <select class="form-select form-select-sm" id="ajb-peg-tugas-utama"
+                                    onchange="AnjabApp.onChangePegawaiTugasTambahan()"></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label mb-1 fw-bold">Tugas Tambahan Kedua (Rangkap)</label>
+                                <select class="form-select form-select-sm" id="ajb-peg-tugas-kedua"
+                                    onchange="AnjabApp.onChangePegawaiTugasTambahan()"></select>
+                            </div>
+                            <div class="col-12 d-none" id="ajb-peg-tugas-custom-wrap">
+                                <label class="form-label mb-1 fw-bold">Ketik Manual Tugas Tambahan</label>
+                                <input class="form-control form-control-sm" id="ajb-peg-tugas-custom"
+                                    oninput="AnjabApp.syncCustomTugasTambahanText()" placeholder="Contoh: Koordinator Ekstrakurikuler" type="text" />
+                            </div>
+                            <input id="ajb-peg-tugas-final" type="hidden" value="-" />
+
+                            <div class="col-12">
+                                <div class="alert alert-secondary py-2 px-3 mb-0 d-flex align-items-center justify-content-between" id="ajb-peg-total-jp-box">
+                                    <div>
+                                        <strong id="ajb-peg-total-jp-val">0 JP</strong>
+                                        <span class="ms-2 text-muted" id="ajb-peg-total-jp-desc">0 Tatap Muka + 0 Ekuivalensi</span>
+                                    </div>
+                                    <span class="badge bg-secondary" id="ajb-peg-total-jp-badge">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal" type="button">Batal</button>
+                    <button class="btn btn-sm btn-primary fw-bold px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Simpan Penugasan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 4. MODAL CRUD MASTER ROMBEL -->
+<div aria-hidden="true" class="modal fade" id="ajbModalRombel" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white py-3">
+                <h6 class="modal-title fw-bold" id="ajb-rmb-modal-title">Tambah / Edit Kelompok Rombel &amp; Kelas</h6>
+                <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <form id="ajb-form-rombel" onsubmit="AnjabApp.handleSaveRombel(event)">
+                <div class="modal-body small">
+                    <input id="ajb-rmb-id" type="hidden" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Kode Kelas *</label>
+                            <input class="form-control form-control-sm fw-bold" id="ajb-rmb-kode" placeholder="KLS-X / X-TKJ" required type="text" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Tingkat *</label>
+                            <select class="form-select form-select-sm fw-bold" id="ajb-rmb-tingkat">
+                                <option value="X">Kelas X</option>
+                                <option value="XI">Kelas XI</option>
+                                <option value="XII">Kelas XII</option>
+                                <option value="XIII">Kelas XIII (SMK 4 Thn)</option>
+                                <option value="VII">Kelas VII</option>
+                                <option value="VIII">Kelas VIII</option>
+                                <option value="IX">Kelas IX</option>
+                                <option value="I-VI">SD (Kelas I-VI)</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Nama Kelas / Kelompok Rombel (Header Matriks) *</label>
+                            <input class="form-control form-control-sm fw-bold" id="ajb-rmb-nama" placeholder="Contoh: Kelas X / Kelas XI MIPA" required type="text" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Program / Jurusan / Fase</label>
+                            <input class="form-control form-control-sm" id="ajb-rmb-jurusan" placeholder="Contoh: Umum / Fase E" type="text" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Jumlah Rombel *</label>
+                            <input class="form-control form-control-sm fw-bold" id="ajb-rmb-jumlah-rombel" max="50" min="1" required type="number" value="3" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Total Siswa Kelompok Ini *</label>
+                            <input class="form-control form-control-sm fw-bold" id="ajb-rmb-jumlah-siswa" max="3000" min="1" required type="number" value="96" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal" type="button">Batal</button>
+                    <button class="btn btn-sm btn-primary fw-bold px-4" type="submit">Simpan Rombel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 5. MODAL CRUD MASTER MATA PELAJARAN -->
+<div aria-hidden="true" class="modal fade" id="ajbModalMapel" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white py-3">
+                <h6 class="modal-title fw-bold" id="ajb-mpl-modal-title">Tambah / Edit Mata Pelajaran</h6>
+                <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <form id="ajb-form-mapel" onsubmit="AnjabApp.handleSaveMapel(event)">
+                <div class="modal-body small">
+                    <input id="ajb-mpl-id" type="hidden" />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Kode Mapel *</label>
+                            <input class="form-control form-control-sm fw-bold" id="ajb-mpl-kode" placeholder="MTK / TJKT" required type="text" />
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold">Kelompok Mapel *</label>
+                            <select class="form-select form-select-sm fw-semibold" id="ajb-mpl-kelompok">
+                                <option value="Umum / Wajib">Umum / Wajib</option>
+                                <option value="MIPA / Peminatan">MIPA / Peminatan</option>
+                                <option value="IPS / Peminatan">IPS / Peminatan</option>
+                                <option value="Kejuruan SMK">Kejuruan / Produktif SMK</option>
+                                <option value="Muatan Lokal">Muatan Lokal</option>
+                                <option value="Bimbingan Konseling">Bimbingan Konseling (Rasio Siswa)</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Nama Mata Pelajaran *</label>
+                            <input class="form-control form-control-sm fw-bold" id="ajb-mpl-nama" placeholder="Contoh: Matematika / Dasar Program Keahlian" required type="text" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Hubungkan ke Master Jabatan Guru *</label>
+                            <select class="form-select form-select-sm fw-semibold" id="ajb-mpl-jabatan-id"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal" type="button">Batal</button>
+                    <button class="btn btn-sm btn-primary fw-bold px-4" type="submit">Simpan Mapel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 6. MODAL EDITOR URAIAN 16 POIN ANJAB & TABEL ABK -->
+<div aria-hidden="true" class="modal fade" id="ajbModalEditAnjab" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark py-3">
+                <div>
+                    <h6 class="modal-title fw-bold mb-0" id="ajb-ea-modal-title">Edit Uraian 16 Poin ANJAB &amp; Tabel ABK</h6>
+                    <small class="text-dark opacity-75">Perubahan otomatis menghitung ulang Waktu Kerja Efektif &amp; Kebutuhan Pegawai</small>
+                </div>
+                <button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <form id="ajb-form-edit-anjab" onsubmit="AnjabApp.handleSaveEditAnjab(event)">
+                <div class="modal-body small">
+                    <input id="ajb-ea-id" type="hidden" />
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Nama Jabatan SK / Regulasi *</label>
+                            <input class="form-control form-control-sm fw-bold" id="ajb-ea-nama" required type="text" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Nama Jabatan Tugas *</label>
+                            <input class="form-control form-control-sm fw-semibold" id="ajb-ea-nama-anjab" required type="text" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Kelompok</label>
+                            <select class="form-select form-select-sm fw-bold" id="ajb-ea-kategori">
+                                <option value="Kepala Sekolah">Kepala Sekolah</option>
+                                <option value="Guru">Guru</option>
+                                <option value="Tendik">Tendik</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-bold">Kelas Jabatan</label>
+                            <input class="form-control form-control-sm fw-bold text-center" id="ajb-ea-kelas" type="text" />
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label fw-bold">Kualifikasi Pendidikan Minimal *</label>
+                            <input class="form-control form-control-sm" id="ajb-ea-pendidikan" required type="text" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-primary">Kebutuhan Bulat (K) *</label>
+                            <input class="form-control form-control-sm fw-bold text-center border-primary" id="ajb-ea-kebutuhan-bulat" min="0" required type="number" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Ikhtisar Jabatan (Poin 4) *</label>
+                            <textarea class="form-control form-control-sm" id="ajb-ea-ikhtisar" required rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Uraian Tugas Pokok & ABK (Poin 6) -->
+                    <div class="card border mb-3">
+                        <div class="card-header bg-light py-2 d-flex align-items-center justify-content-between">
+                            <strong class="text-dark">Poin 6. Uraian Tugas Pokok &amp; Perhitungan ABK</strong>
+                            <button class="btn btn-sm btn-outline-primary py-0" onclick="AnjabApp.addModalTugasRow()" type="button">
+                                <i class="fas fa-plus me-1"></i>Tambah Baris Tugas
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-sm align-middle mb-0">
+                                    <thead class="table-light text-center">
+                                        <tr>
+                                            <th style="width: 40px;">No</th>
+                                            <th>Uraian Tugas</th>
+                                            <th style="width: 120px;">Hasil Kerja</th>
+                                            <th style="width: 100px;">Beban 1 Thn</th>
+                                            <th style="width: 110px;">Waktu (Jam)</th>
+                                            <th style="width: 100px;">Wkt Efektif</th>
+                                            <th style="width: 95px;">ABK</th>
+                                            <th style="width: 45px;">#</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="ajb-ea-tugas-tbody"></tbody>
+                                    <tfoot class="table-light fw-bold text-center">
+                                        <tr>
+                                            <td class="text-end pe-3" colspan="5">TOTAL WAKTU EFEKTIF &amp; ABK DESIMAL:</td>
+                                            <td id="ajb-ea-total-jam">0</td>
+                                            <td class="text-primary" id="ajb-ea-total-abk">0.000</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Syarat Diklat (1 per baris)</label>
+                            <textarea class="form-control form-control-sm" id="ajb-ea-diklat" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Syarat Pengalaman</label>
+                            <textarea class="form-control form-control-sm" id="ajb-ea-pengalaman" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Tanggung Jawab (Poin 9 — 1 per baris)</label>
+                            <textarea class="form-control form-control-sm" id="ajb-ea-tanggung-jawab" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Wewenang (Poin 10 — 1 per baris)</label>
+                            <textarea class="form-control form-control-sm" id="ajb-ea-wewenang" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal" type="button">Batal</button>
+                    <button class="btn btn-sm btn-primary fw-bold px-4" type="submit">
+                        <i class="fas fa-save me-1"></i>Simpan Dokumen ANJAB &amp; ABK
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 7. MODAL PRATINJAU IFRAME CETAK / UNDUH PDF ANJAB & ABK -->
+<div aria-hidden="true" class="modal fade" id="ajbModalPratinjauCetak" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 1080px;">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white py-2 px-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                    <i class="fas fa-file-pdf text-danger"></i>
+                    <span class="fw-bold small text-truncate" id="ajb-preview-title">Pratinjau Dokumen ANJAB &amp; ABK</span>
+                    <span class="badge bg-secondary" id="ajb-preview-badge" style="font-size: 0.7rem;">A4 Portrait</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <button class="btn btn-sm btn-outline-light" onclick="AnjabApp.downloadPreviewWord()" type="button">
+                        <i class="fas fa-file-word me-1"></i>Word (.doc)
+                    </button>
+                    <button class="btn btn-sm btn-danger fw-bold" id="ajb-btn-download-pdf" onclick="AnjabApp.downloadPreviewPdf()" type="button">
+                        <i class="fas fa-file-pdf me-1"></i>Unduh PDF
+                    </button>
+                    <button class="btn btn-sm btn-primary fw-bold" onclick="AnjabApp.printPreviewIframe()" type="button">
+                        <i class="fas fa-print me-1"></i>Cetak Langsung
+                    </button>
+                    <button aria-label="Close" class="btn-close btn-close-white ms-1" data-bs-dismiss="modal" type="button"></button>
+                </div>
+            </div>
+            <div class="modal-body p-0 bg-secondary" style="height: 80vh;">
+                <iframe id="ajb-iframe-pratinjau" style="width: 100%; height: 100%; border: 0; background: #525659;" title="Pratinjau Dokumen ANJAB & ABK"></iframe>
+            </div>
+        </div>
+    </div>
+</div>

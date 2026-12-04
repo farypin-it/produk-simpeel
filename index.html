@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport" />
+    <meta content="no-referrer" name="referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: https:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://*.googleapis.com https://drive.google.com; frame-src 'self' blob: data: https://drive.google.com https://docs.google.com; object-src 'none'; base-uri 'self';" />
+    <title>SiMPeEL - Sistem Informasi Manajemen Pegawai Elektronik</title>
+    <link href="./logo-simpeel.png" rel="icon" type="image/png" />
+    <!-- Proteksi Anti-Clickjacking & Inisialisasi Mode Terang/Gelap Instan (Anti-Flash) -->
+    <style id="antiClickjackStyle">body.clickjack-blocked { display: none !important; }</style>
+    <script>
+        (function () {
+            try {
+                if (window.self !== window.top) {
+                    document.documentElement.style.display = 'none';
+                    try { window.top.location = window.self.location.href; } catch (_) {}
+                }
+            } catch (_) {
+                document.documentElement.style.display = 'none';
+            }
+            try {
+                var savedMode = localStorage.getItem('SIMPEEL_COLOR_MODE');
+                if (savedMode === 'dark') {
+                    document.documentElement.setAttribute('data-bs-theme', 'dark');
+                    document.documentElement.classList.add('simpeel-dark');
+                } else {
+                    document.documentElement.setAttribute('data-bs-theme', 'light');
+                }
+            } catch (_) {}
+        })();
+    </script>
+    <!-- CSS lokal agar aplikasi tetap berfungsi mode offline -->
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- FontAwesome (lokal) -->
+    <link href="assets/css/fontawesome.all.min.css" rel="stylesheet" />
+    <!-- DataTables (lokal) -->
+    <link href="assets/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    <!-- Custom CSS -->
+    <link href="assets/css/cropper.min.css" rel="stylesheet" />
+    <link href="css/style.css?v=20261202-v4" rel="stylesheet" />
+</head>
+
+<body class="splash-screen-active" id="page-top">
+    <!-- SPA Landing View -->
+    <div data-include="views/pages/landing.html"></div>
+    <!-- SPA Login View -->
+    <div data-include="views/pages/login.html"></div>
+    <!-- Page Wrapper -->
+    <div class="d-none" id="wrapper">
+        <!-- Sidebar -->
+        <div data-include="views/components/sidebar.html"></div>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div class="d-flex flex-column" id="content-wrapper">
+            <!-- Main Content -->
+            <div id="content">
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow-sm">
+                    <!-- Sidebar Toggle (Topbar - disembunyikan khusus di HP karena navigasi menggunakan Bottom Nav) -->
+                    <button class="btn btn-link d-none rounded-circle mr-3" id="sidebarToggleTop"
+                        style="display: none !important;" aria-label="Toggle Sidebar">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <div class="mobile-topbar-header d-md-none">
+                        <img alt="Logo Sekolah" id="mobile-top-sekolah-logo" src="logo-simpeel.png" />
+                        <span class="mobile-topbar-copy">
+                            <strong>SiMPeEL</strong>
+                            <small id="mobile-top-sekolah-nama">Nama Sekolah</small>
+                        </span>
+                    </div>
+                    <!-- Topbar Navbar -->
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        <!-- Status & Sync Button -->
+                        <li class="nav-item d-flex align-items-center me-3">
+                            <span class="badge bg-danger me-2" id="connectionStatus" style="font-size: 0.85rem;"><i
+                                    class="fas fa-wifi-slash"></i> Offline</span>
+                            <button class="btn btn-sm btn-outline-primary shadow-sm fw-bold" onclick="bukaModalSync()">
+                                <i class="fas fa-sync-alt"></i> Singkron
+                            </button>
+                        </li>
+                        <div class="topbar-divider d-none d-sm-block"></div>
+                        <!-- Toggle Mode Terang / Gelap -->
+                        <li class="nav-item me-2">
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill d-inline-flex align-items-center gap-1 shadow-sm px-2"
+                                id="btnToggleDarkMode" onclick="toggleSimpeelColorMode()"
+                                title="Ganti Mode Terang / Gelap" type="button">
+                                <i class="fas fa-moon" id="iconDarkModeToggle"></i>
+                                <span class="d-none d-lg-inline small fw-bold" id="labelDarkModeToggle">Gelap</span>
+                            </button>
+                        </li>
+                        <!-- Tombol Beranda Khusus HP (menggantikan ikon gerigi, karena Pengaturan sudah ada di dropdown profil di atas Logout) -->
+                        <li class="nav-item d-md-none me-2" id="topNavBerandaMobile" data-admin-only>
+                            <a class="nav-link p-1 text-gray-600" href="#" onclick="nav('dashboard')" title="Beranda / Dashboard" style="font-size: 1.25rem;">
+                                <i class="fas fa-home text-primary"></i>
+                            </a>
+                        </li>
+                        <!-- Nav Item - User Information -->
+                        <li class="nav-item dropdown no-arrow">
+                            <a aria-expanded="false" aria-haspopup="true"
+                                class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown"
+                                href="#" id="userDropdown" role="button">
+                                <span class="me-2 d-none d-lg-inline text-gray-600 small fw-bold"
+                                    id="topName">Administrator</span>
+                                <img id="topAvatarImg" src="" alt="Avatar"
+                                    class="img-profile rounded-circle d-none border shadow-sm"
+                                    style="width:36px;height:36px;object-fit:cover;object-position:center top;" />
+                                <i id="topAvatarIcon" class="fas fa-user-circle text-gray-500"
+                                    style="font-size: 2rem;"></i>
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div aria-labelledby="userDropdown"
+                                class="dropdown-menu dropdown-menu-end shadow animated--grow-in">
+                                <a class="dropdown-item d-md-none" href="#" onclick="nav('pengaturan')" data-admin-only>
+                                    <i class="fas fa-cog fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Pengaturan
+                                </a>
+                                <div class="dropdown-divider d-md-none" data-admin-only></div>
+                                <a class="dropdown-item" href="#" onclick="logoutSSO()">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                <div class="container-fluid" id="mainContainer">
+                    <!-- ========================== DASHBOARD VIEW ========================== -->
+                    <div data-include="views/pages/view-dashboard.html"></div>
+                    <!-- ========================== DATA INDUK VIEW (Merged: Akun + Pegawai) ========================== -->
+                    <div data-include="views/pages/view-data-induk.html"></div>
+                    <!-- ========================== STATUS PEGAWAI VIEW (Aktif + Non Aktif) ========================== -->
+                    <div data-include="views/pages/view-status-pegawai.html"></div>
+                    <!-- ========================== MONITOR PEGAWAI VIEW (SKUMPTK + DUK + Gaji + Pensiun + GuruSertif) ========================== -->
+                    <div data-include="views/pages/view-monitor.html"></div>
+                    <!-- ========================== PENGATURAN VIEW ========================== -->
+                    <div data-include="views/pages/view-pengaturan.html"></div>
+                    <!-- ========================== DASHBOARD PEGAWAI VIEW ========================== -->
+                    <div data-include="views/pages/view-dashboard-pegawai.html"></div>
+                    <!-- ========================== PROFIL PEGAWAI VIEW ========================== -->
+                    <div data-include="views/pages/view-profil-pegawai.html"></div>
+                    <!-- ========================== INPUT DATA PEGAWAI VIEW ========================== -->
+                    <div data-include="views/pages/view-pegawai-input.html"></div>
+                    <!-- ========================== USUL CUTI VIEW ========================== -->
+                    <div data-include="views/pages/view-cuti.html"></div>
+                    <!-- ========================== SKUMPTK PEGAWAI VIEW ========================== -->
+                    <div data-include="views/pages/view-skumptk-pegawai.html"></div>
+                    <!-- ========================== ANJAB & ABK VIEW ========================== -->
+                    <div data-include="views/pages/view-anjab.html"></div>
+                </div>
+                <!-- /.container-fluid -->
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <!-- Footer SiMPeEL -->
+            <footer class="sticky-footer bg-white mt-auto"
+                style="padding: 1.5rem; text-align: center; border-top: 1px solid #e3e6f0;">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto" style="font-size: 13px; color: #858796;">
+                        <span class="fw-bold text-primary">SiMPeEL</span> © 2026. Hak cipta dilindungi.
+                        <br />
+                        <a class="text-decoration-none mt-2 d-inline-block" href="#"
+                            onclick="showPrivacyPolicy(event)">Kebijakan Privasi</a>
+                        <span class="mx-2">•</span>
+                        <span>Created By: <a class="text-decoration-none" href="https://www.sman15tebo.sch.id"
+                                rel="noopener noreferrer" target="_blank">Pariyanto</a></span>
+                    </div>
+                </div>
+            </footer>
+            <!-- End of Footer -->
+        </div>
+        <!-- End of Content Wrapper -->
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- ========================== MOBILE BOTTOM NAV ========================== -->
+    <!-- ADMIN BOTTOM NAV -->
+    <nav class="mobile-bottom-nav d-none d-md-none" id="mobile-bottom-nav-admin">
+        <a class="nav-item-bottom" href="#" id="mob-nav-data-induk" onclick="nav('data-induk')">
+            <i class="fas fa-users"></i>
+            <span>Data Induk</span>
+        </a>
+        <a class="nav-item-bottom" href="#" id="mob-nav-status-pegawai" onclick="nav('status-pegawai')">
+            <i class="fas fa-users-cog"></i>
+            <span>Aktif/Non</span>
+        </a>
+        <a class="nav-item-bottom nav-center-action" href="#" id="mob-nav-anjab-admin" onclick="nav('anjab')">
+            <div class="nav-action-circle shadow"><i class="fas fa-sitemap"></i></div>
+            <span>AnJab ABK</span>
+        </a>
+        <a class="nav-item-bottom position-relative" href="#" id="mob-nav-monitor-kgb" onclick="nav('monitor')">
+            <i class="fas fa-clock"></i>
+            <span>Monitor</span>
+            <span class="badge rounded-pill bg-danger position-absolute d-none" id="badge-mobile-kgb-urgent" style="top: 2px; right: 10px; font-size: 0.6rem; padding: 0.2rem 0.4rem;">0</span>
+        </a>
+        <a class="nav-item-bottom" href="#" id="mob-nav-usul-cuti" onclick="nav('usul-cuti')">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Usul Cuti</span>
+        </a>
+    </nav>
+    <!-- PEGAWAI BOTTOM NAV (5 Menu, Update Data tetap di tengah) -->
+    <nav class="mobile-bottom-nav d-none d-md-none" id="mobile-bottom-nav-pegawai">
+        <a class="nav-item-bottom" href="#" id="mob-nav-dashboard-pegawai" onclick="nav('dashboard-pegawai')">
+            <i class="fas fa-home"></i>
+            <span>Beranda</span>
+        </a>
+        <a class="nav-item-bottom" href="#" id="mob-nav-pegawai-cuti" onclick="nav('usul-cuti')">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Usul Cuti</span>
+        </a>
+        <a class="nav-item-bottom nav-center-action" href="#" id="mob-nav-pegawai-input" onclick="nav('update-data')">
+            <div class="nav-action-circle shadow"><i class="fas fa-edit"></i></div>
+            <span>Update Data</span>
+        </a>
+        <a class="nav-item-bottom" href="#" id="mob-nav-pegawai-skumptk" onclick="nav('skumptk-pegawai')">
+            <i class="fas fa-file-invoice"></i>
+            <span>SKUMPTK</span>
+        </a>
+        <a class="nav-item-bottom" href="#" id="mob-nav-profil-pegawai" onclick="nav('profil-pegawai')">
+            <i class="fas fa-user"></i>
+            <span>Profil Saya</span>
+        </a>
+    </nav>
+    <!-- ========================== MODALS ========================== -->
+    <!-- Modal Sync -->
+    <div data-include="views/components/modalSync.html"></div>
+    <!-- Modal Import Akun Excel (6 Kolom) -->
+    <div data-include="views/components/modalImportAkun.html"></div>
+    <!-- Modal Import Excel -->
+    <div data-include="views/components/modalImport.html"></div>
+    <!-- Modal Tambah Pegawai (Super Lengkap - Tabbed) -->
+    <div data-include="views/components/modalPegawai.html"></div>
+    <!-- Modal Lihat KGB -->
+    <div data-include="views/components/modalLihatKGB.html"></div>
+    <!-- Modal Lihat Pegawai -->
+    <div data-include="views/components/modalLihatPegawai.html"></div>
+    <!-- Modal Edit Status Pegawai Aktif -->
+    <div data-include="views/components/modalEditStatusAktif.html"></div>
+    <!-- Modal Edit KGB -->
+    <div data-include="views/components/modalEditKGB.html"></div>
+    <!-- Modal Cropper -->
+    <div data-include="views/components/modalCropper.html"></div>
+    <!-- Kembalikan module untuk Electron IPC dll -->
+    <!-- Modal Tambah Akun Pegawai -->
+    <div data-include="views/components/modalTambahAkun.html"></div>
+    <!-- Modal Kebijakan Privasi -->
+    <div data-include="views/components/modalPrivacy.html"></div>
+    <!-- Modal Google Drive Style File Viewer -->
+    <div data-include="views/components/modalFileViewer.html"></div>
+    <!-- Modal SOP & Dasar Hukum -->
+    <div data-include="views/components/modalSopHukum.html"></div>
+    <!-- Modal Usul Cuti Pegawai -->
+    <div data-include="views/components/modalCuti.html"></div>
+    <!-- Modal AnJab & ABK -->
+    <div data-include="views/components/modalAnjab.html"></div>
+    <!-- Modal Ajukan & Surat Pengantar KGB -->
+    <div data-include="views/components/modalPengantarKGB.html"></div>
+    <!-- FIX: Sembunyikan module/exports Node.js & deklarasikan regeneratorRuntime global agar ExcelJS berjalan penuh di bawah CSP ketat (tanpa unsafe-eval) -->
+    <script>
+        var regeneratorRuntime = undefined;
+        window._savedModule = window.module;
+        window._savedExports = window.exports;
+        window.module = undefined;
+        window.exports = undefined;
+    </script>
+    <!-- Scripts lokal pihak ketiga / vendor -->
+    <script src="assets/js/jquery-3.6.0.min.js"></script>
+    <script src="assets/js/jquery.dataTables.min.js"></script>
+    <script src="assets/js/dataTables.bootstrap5.min.js"></script>
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/chart.min.js"></script>
+    <script src="assets/js/cropper.min.js"></script>
+    <script src="assets/js/exceljs.min.js"></script>
+    <script src="assets/js/FileSaver.min.js"></script>
+    <script src="assets/js/xlsx.full.min.js"></script>
+    <script src="assets/js/sweetalert2.all.min.js"></script>
+    <script src="assets/js/wilayah.js"></script>
+    <script>
+        // Kembalikan module & exports setelah semua vendor script selesai dimuat
+        window.module = window._savedModule;
+        window.exports = window._savedExports;
+        delete window._savedModule;
+        delete window._savedExports;
+
+        // Pastikan variabel global terdaftar di window secara eksplisit
+        if (typeof jQuery !== 'undefined') {
+            window.$ = jQuery;
+            window.jQuery = jQuery;
+        }
+        if (typeof ExcelJS === 'undefined' && typeof require === 'function') {
+            try { window.ExcelJS = require('exceljs'); } catch (e) { }
+        }
+    </script>
+
+    <!-- Skrip aplikasi Modular -->
+    <script src="js/core/api.js"></script>
+    <script src="js/core/db.js?v=20261010-speed"></script>
+    <script src="js/core/utils.js?v=20261010-speed"></script>
+
+    <script src="js/controllers/pengaturan.js?v=20261010-speed"></script>
+    <script src="js/controllers/pegawai_self.js?v=20261202-v8"></script>
+    <script src="js/controllers/pegawai.js?v=20261202-v9"></script>
+    <script src="js/controllers/kgb-pengantar.js?v=20261202-v7"></script>
+    <script src="js/controllers/import.js?v=20261202-v9"></script>
+    <script src="js/controllers/akun.js?v=20261202-v7"></script>
+    <script src="js/controllers/cetak.js"></script>
+    <script src="js/controllers/sop-hukum.js?v=20261027-sop-layout"></script>
+    <script src="js/controllers/cuti.js?v=20261202-v7"></script>
+    <script src="js/controllers/anjab-data.js?v=20261202-v7"></script>
+    <script src="js/controllers/anjab-export.js?v=20261202-v7"></script>
+    <script src="js/controllers/anjab.js?v=20261202-v7"></script>
+
+    <!-- Skrip inisialisasi diletakkan paling akhir -->
+    <script src="js/app.js?v=20261202-v8"></script>
+</body>
+
+</html>

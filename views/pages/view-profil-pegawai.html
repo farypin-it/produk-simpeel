@@ -1,0 +1,106 @@
+<div class="page-view d-none animate-fade-in" id="view-profil-pegawai">
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+<h1 class="h3 mb-0 text-gray-800 fw-bold"><i class="fas fa-id-card me-2 text-primary"></i>Profil Saya</h1>
+<div><button class="btn btn-sm btn-outline-primary shadow-sm" onclick="segarkanHalamanAktif()" title="Segarkan Profil"><i class="fas fa-sync-alt me-1"></i>Segarkan Data</button></div>
+</div>
+<div class="card shadow-sm mb-4 border-left-primary">
+<div class="card-header py-3 bg-gradient-primary">
+<h6 class="m-0 fw-bold text-white"><i class="fas fa-user me-2"></i>Informasi Profil &amp; Data Utama Pegawai</h6>
+</div>
+<div class="card-body">
+<div class="row mb-4 align-items-start">
+<div class="col-lg-4 text-center mb-4 mb-lg-0">
+<div class="avatar-placeholder mx-auto mb-3 shadow position-relative" id="profil-avatar-container" style="width:136px;height:136px;border-radius:50%;background:linear-gradient(135deg,#4e73df,#224abe);display:flex;align-items:center;justify-content:center;overflow:hidden;border:4px solid #fff;box-shadow:0 0.5rem 1rem rgba(0,0,0,0.15)!important;">
+<img id="profil-foto-img" src="" alt="Foto Profil" class="d-none w-100 h-100" style="object-fit:cover;object-position:center top;border-radius:50%;"/>
+<i id="profil-foto-icon" class="fas fa-user fa-4x text-white"></i>
+</div>
+<h6 class="fw-bold text-dark mb-1" id="profil-nama-display">-</h6>
+<div class="d-flex justify-content-center flex-wrap gap-1 mb-3">
+<span class="badge bg-primary px-3 py-2 shadow-sm" id="profil-status-badge">-</span>
+<span class="badge bg-secondary px-3 py-2 shadow-sm" id="profil-role-badge">Pegawai</span>
+</div>
+<div class="d-grid gap-2 px-2">
+<button class="btn btn-info text-white fw-bold shadow-sm" id="btnProfilCetakDataInduk" onclick="cetakDataIndukProfilSaya()" type="button">
+<i class="fas fa-print me-1"></i> Cetak Data Induk Pegawai
+</button>
+<button class="btn btn-sm btn-outline-primary fw-semibold" onclick="nav('update-data')" type="button">
+<i class="fas fa-edit me-1"></i> Perbarui Data Saya
+</button>
+</div>
+</div>
+<div class="col-lg-8">
+<div class="row g-3">
+<div class="col-md-6">
+<label class="form-label fw-bold text-gray-700 small mb-1"><i class="fas fa-user me-1 text-primary"></i>Nama Lengkap</label>
+<input class="form-control form-control-sm bg-light fw-semibold" id="profil-nama" placeholder="-" readonly="" type="text"/>
+</div>
+<div class="col-md-6">
+<label class="form-label fw-bold text-gray-700 small mb-1"><i class="fas fa-id-badge me-1 text-primary"></i>NIP / NI PPPK</label>
+<input class="form-control form-control-sm bg-light fw-semibold" id="profil-nip" placeholder="-" readonly="" type="text"/>
+</div>
+<div class="col-md-6">
+<label class="form-label fw-bold text-gray-700 small mb-1"><i class="fas fa-birthday-cake me-1 text-primary"></i>Tempat, Tanggal Lahir</label>
+<input class="form-control form-control-sm bg-light" id="profil-ttl" placeholder="-" readonly="" type="text"/>
+</div>
+<div class="col-md-6">
+<label class="form-label fw-bold text-gray-700 small mb-1"><i class="fas fa-venus-mars me-1 text-primary"></i>Jenis Kelamin</label>
+<input class="form-control form-control-sm bg-light" id="profil-kelamin" placeholder="-" readonly="" type="text"/>
+</div>
+<div class="col-md-6">
+<label class="form-label fw-bold text-gray-700 small mb-1"><i class="fas fa-user-tag me-1 text-primary"></i>Status Pegawai</label>
+<input class="form-control form-control-sm bg-light fw-semibold" id="profil-status-pegawai" placeholder="-" readonly="" type="text"/>
+</div>
+<div class="col-md-6">
+<label class="form-label fw-bold text-gray-700 small mb-1"><i class="fas fa-medal me-1 text-primary"></i>Pangkat / Golongan Terakhir</label>
+<input class="form-control form-control-sm bg-light" id="profil-pangkat-gol" placeholder="-" readonly="" type="text"/>
+</div>
+<div class="col-md-6">
+<label class="form-label fw-bold text-gray-700 small mb-1"><i class="fas fa-briefcase me-1 text-primary"></i>Jabatan Terakhir</label>
+<input class="form-control form-control-sm bg-light" id="profil-jabatan" placeholder="-" readonly="" type="text"/>
+</div>
+<div class="col-md-6">
+<label class="form-label fw-bold text-gray-700 small mb-1"><i class="fas fa-building me-1 text-primary"></i>Unit Kerja</label>
+<input class="form-control form-control-sm bg-light" id="profil-unit-kerja" placeholder="-" readonly="" type="text"/>
+</div>
+<div class="col-12">
+<label class="form-label fw-bold text-gray-700 small mb-1" for="profil-email-pemulihan"><i class="fas fa-envelope-open-text me-1 text-primary"></i>Email Pemulihan Akun <span class="badge bg-info-subtle text-primary border border-primary-subtle ms-1" style="font-size:0.68rem;">Dapat Diedit</span></label>
+<div class="input-group input-group-sm">
+<span class="input-group-text"><i class="fas fa-envelope text-primary"></i></span>
+<input class="form-control" id="profil-email-pemulihan" placeholder="contoh: nama.pegawai@gmail.com" type="email"/>
+<button class="btn btn-primary fw-bold px-3" id="btnSimpanEmailPemulihan" onclick="simpanEmailPemulihanSaya()" type="button">
+<i class="fas fa-save me-1"></i>Simpan Email
+</button>
+</div>
+<div class="form-text text-muted small mt-1">Digunakan untuk menerima link <strong>Lupa Password</strong>. Perubahan email pemulihan otomatis tersinkronisasi dengan data Akun Pegawai di Admin.</div>
+</div>
+</div>
+</div>
+</div>
+<hr/>
+<h6 class="fw-bold text-gray-700 mb-3"><i class="fas fa-lock me-2 text-primary"></i>Ubah Password</h6>
+<div class="row">
+<div class="col-md-6 mb-3">
+<label class="form-label fw-bold text-gray-700 small">Password Baru</label>
+<div class="input-group">
+<span class="input-group-text"><i class="fas fa-key text-primary"></i></span>
+<input class="form-control" id="profil-password-baru" placeholder="Minimal 8 karakter" type="password"/>
+<button class="btn btn-outline-secondary" onclick="togglePassVisibility('profil-password-baru', this)" type="button">
+<i class="fas fa-eye"></i></button>
+</div>
+</div>
+<div class="col-md-6 mb-4">
+<label class="form-label fw-bold text-gray-700 small">Konfirmasi Password</label>
+<div class="input-group">
+<span class="input-group-text"><i class="fas fa-check-double text-success"></i></span>
+<input class="form-control" id="profil-password-konfirm" placeholder="Ulangi password baru" type="password"/>
+<button class="btn btn-outline-secondary" onclick="togglePassVisibility('profil-password-konfirm', this)" type="button">
+<i class="fas fa-eye"></i></button>
+</div>
+</div>
+</div>
+<button class="btn btn-primary w-100 fw-bold shadow-sm py-2" onclick="simpanUbahPassword()">
+<i class="fas fa-save me-1"></i> Simpan Perubahan Password
+</button>
+</div>
+</div>
+</div>

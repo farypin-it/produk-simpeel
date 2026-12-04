@@ -1,0 +1,765 @@
+<div class="page-view d-none animate-fade-in" id="view-anjab">
+    <!-- HEADER UTAMA HALAMAN ANJAB & ABK -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="fas fa-sitemap text-primary me-2"></i>Analisis Jabatan &amp; Beban Kerja (AnJab &amp; ABK)
+            </h1>
+            <p class="text-muted small mb-0 mt-1" id="ajb-page-subtitle">
+                Sistem Penyusunan AnJab &amp; ABK ASN Multi-Tahun (Sharding per Tahun) Terintegrasi Data Pegawai SiMPeEL
+            </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge bg-primary px-3 py-2 shadow-sm" id="ajb-active-year-badge" style="font-size: 0.82rem;">
+                <i class="fas fa-calendar-check me-1"></i>Portal Kamar Tahun
+            </span>
+            <a class="btn btn-sm btn-outline-success d-none" href="#" id="ajb-btn-open-shard-sheet"
+                onclick="AnjabApp.openActiveShardSpreadsheet(event)" title="Buka File Google Spreadsheet Khusus Tahun Ini">
+                <i class="fas fa-file-excel me-1"></i>Buka Sheet Tahun Ini
+            </a>
+            <button class="btn btn-sm btn-outline-danger d-none" id="ajb-btn-exit-room"
+                onclick="AnjabApp.exitToYearPortal()" type="button" title="Keluar / Pindah ke Kamar Tahun Lain">
+                <i class="fas fa-door-open me-1"></i>Pindah Tahun
+            </button>
+            <button class="btn btn-sm btn-outline-primary shadow-sm" onclick="segarkanHalamanAktif()" type="button"
+                title="Segarkan Data AnJab &amp; ABK">
+                <i class="fas fa-sync-alt me-1"></i>Segarkan
+            </button>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODE 1: PORTAL KAMAR TAHUN (SHARDING MULTI-TAHUN)
+         ====================================================================== -->
+    <div id="ajb-portal-view">
+        <div class="ajb-hero-banner mb-4">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <span class="badge bg-light text-dark fw-bold mb-2 px-3 py-1">
+                        <i class="fas fa-layer-group text-primary me-1"></i>Sharding Database Terisolasi Per Tahun
+                    </span>
+                    <h4 class="fw-bold mb-2 text-white">Portal Kamar Tahun Penyusunan AnJab &amp; ABK</h4>
+                    <p class="mb-0 small text-white-50" style="line-height: 1.6;">
+                        Pilih salah satu <strong class="text-white">Kartu Kamar Tahun</strong> di bawah untuk membuka ruang analisis
+                        (<em>Dashboard ABK, Rekap Pegawai SiMPeEL, Master Formasi, Matriks Kebutuhan, Dokumen 16 Poin ANJAB, &amp; Peta Jabatan</em>).
+                        Setiap tahun disimpan pada <strong class="text-white">file Spreadsheet terpisah di dalam folder Induk SiMPeEL</strong> agar database utama tetap ringan dan arsip tiap tahun terjaga rapi.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <button class="btn btn-light text-primary fw-bold shadow-sm px-4 py-2"
+                        onclick="AnjabApp.openCreateYearModal()" type="button">
+                        <i class="fas fa-folder-plus me-1"></i>Tambah Kamar Tahun Baru
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4" id="ajb-year-rooms-grid">
+            <!-- Kartu Kamar Tahun dirender secara dinamis -->
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODE 2: RUANG KERJA KAMAR TAHUN AKTIF (6 TAB TERPADU)
+         ====================================================================== -->
+    <div class="d-none" id="ajb-workspace-view">
+        <!-- Navigasi 6 Tab Utama -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-2 px-3">
+                <ul class="nav nav-pills flex-wrap gap-1" id="ajbMainTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold small" id="ajb-tab-btn-dashboard"
+                            onclick="AnjabApp.switchMainTab('dashboard')" type="button">
+                            <i class="fas fa-chart-pie me-1"></i>1. Dashboard ABK
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold small" id="ajb-tab-btn-pegawai"
+                            onclick="AnjabApp.switchMainTab('pegawai')" type="button">
+                            <i class="fas fa-users me-1"></i>2. Rekap Pegawai
+                            <span class="badge bg-success ms-1" id="ajb-badge-pegawai">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold small" id="ajb-tab-btn-master"
+                            onclick="AnjabApp.switchMainTab('master')" type="button">
+                            <i class="fas fa-database me-1"></i>3. Master Formasi
+                            <span class="badge bg-secondary ms-1" id="ajb-badge-jabatan">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold small" id="ajb-tab-btn-matriks"
+                            onclick="AnjabApp.switchMainTab('matriks')" type="button">
+                            <i class="fas fa-th-large me-1"></i>4. Matriks &amp; Regulasi
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold small" id="ajb-tab-btn-dokumen"
+                            onclick="AnjabApp.switchMainTab('dokumen')" type="button">
+                            <i class="fas fa-file-signature me-1"></i>5. Dokumen ANJAB &amp; ABK
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold small" id="ajb-tab-btn-peta"
+                            onclick="AnjabApp.switchMainTab('peta')" type="button">
+                            <i class="fas fa-project-diagram me-1"></i>6. Peta Jabatan
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ======================= TAB 1: DASHBOARD ABK ======================= -->
+        <div class="ajb-main-pane" id="ajb-pane-dashboard">
+            <div class="ajb-hero-banner mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-none d-sm-flex align-items-center gap-2" id="ajb-dash-logos"></div>
+                        <div>
+                            <div class="small fw-bold text-uppercase text-info" id="ajb-dash-instansi">Pemerintah Daerah • Dinas Pendidikan</div>
+                            <h4 class="fw-bold mb-1 text-white" id="ajb-dash-sekolah">Nama Satuan Pendidikan</h4>
+                            <div class="small text-white-50" id="ajb-dash-meta">-</div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm btn-light text-primary fw-bold"
+                            onclick="AnjabApp.syncPegawaiFromSimpeel(true)" type="button">
+                            <i class="fas fa-bolt me-1"></i>Tarik Pegawai Aktif dari SiMPeEL
+                        </button>
+                        <button class="btn btn-sm btn-outline-light fw-bold"
+                            onclick="AnjabApp.switchMainTab('matriks')" type="button">
+                            <i class="fas fa-th-large me-1"></i>Matriks Kebutuhan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="card custom-card h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center no-gutters">
+                                <div class="col me-2">
+                                    <div class="text-xs fw-bold text-primary text-uppercase mb-1">Total Kebutuhan (K)</div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800" id="ajb-kpi-k">0</div>
+                                    <div class="small text-muted mt-1" id="ajb-kpi-detail-k">-</div>
+                                </div>
+                                <div class="col-auto"><i class="fas fa-bullseye"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card custom-card border-left-success h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center no-gutters">
+                                <div class="col me-2">
+                                    <div class="text-xs fw-bold text-success text-uppercase mb-1">Pegawai Eksisting (B)</div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800" id="ajb-kpi-b">0</div>
+                                    <div class="small text-muted mt-1" id="ajb-kpi-detail-b">-</div>
+                                </div>
+                                <div class="col-auto"><i class="fas fa-user-check"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card custom-card border-left-warning h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center no-gutters">
+                                <div class="col me-2">
+                                    <div class="text-xs fw-bold text-warning text-uppercase mb-1">Selisih Formasi (+/-)</div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800" id="ajb-kpi-selisih">0</div>
+                                    <div class="small text-muted mt-1" id="ajb-kpi-label-selisih">Rumus: B - K</div>
+                                </div>
+                                <div class="col-auto"><i class="fas fa-balance-scale"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="card custom-card border-left-info h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center no-gutters">
+                                <div class="col me-2">
+                                    <div class="text-xs fw-bold text-info text-uppercase mb-1">Rombel &amp; Peserta Didik</div>
+                                    <div class="h5 mb-0 fw-bold text-gray-800" id="ajb-kpi-rombel">0</div>
+                                    <div class="small text-muted mt-1" id="ajb-kpi-siswa-label">0 Siswa • 0 Mapel</div>
+                                </div>
+                                <div class="col-auto"><i class="fas fa-chalkboard-teacher"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 fw-bold text-primary">Perbandingan Kebutuhan (K) vs Pegawai Ada (B) per Kelompok</h6>
+                        </div>
+                        <div class="card-body">
+                            <div style="height: 280px;"><canvas id="ajbChartKategori"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 fw-bold text-primary">Komposisi Status Pegawai (B)</h6>
+                        </div>
+                        <div class="card-body">
+                            <div style="height: 280px;"><canvas id="ajbChartStatus"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Rekap Kelompok -->
+            <div class="card shadow-sm">
+                <div class="card-header py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <h6 class="m-0 fw-bold text-primary">Rekapitulasi Kebutuhan &amp; Bezetting per Kelompok Jabatan</h6>
+                    <button class="btn btn-sm btn-success" onclick="AnjabApp.exportPetaExcel()" type="button">
+                        <i class="fas fa-file-excel me-1"></i>Export Rekap Excel
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle mb-0 small">
+                            <thead class="table-light text-center">
+                                <tr>
+                                    <th class="text-start">Kelompok Jabatan</th>
+                                    <th>Jumlah Jabatan</th>
+                                    <th>Total Waktu Efektif (Jam)</th>
+                                    <th>Kebutuhan (K)</th>
+                                    <th>Pegawai Ada (B)</th>
+                                    <th>Selisih (+/-)</th>
+                                    <th>Status Formasi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ajb-dash-rekap-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= TAB 2: REKAP PEGAWAI (OTOMATIS DARI SIMPEEL) ======================= -->
+        <div class="ajb-main-pane d-none" id="ajb-pane-pegawai">
+            <div class="alert alert-info border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                <div class="small">
+                    <div class="fw-bold text-dark mb-1">
+                        <i class="fas fa-link text-primary me-1"></i>Terhubung Otomatis dengan Data Pegawai Aktif SiMPeEL (Single Source of Truth)
+                    </div>
+                    <span class="text-muted" id="ajb-pegawai-sync-info">
+                        Seluruh data utama (<strong>Status, Pangkat/Golongan Terakhir, Jabatan Terakhir, Pendidikan, &amp; Sertifikasi</strong>) dibaca langsung dari <strong>Data Induk Pegawai SiMPeEL</strong>. Kolom yang bertanda <code>-</code> menandakan data tersebut belum diisi pada Data Pegawai.
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-primary fw-bold shadow-sm"
+                        onclick="AnjabApp.syncPegawaiFromSimpeel(true)" type="button">
+                        <i class="fas fa-sync-alt me-1"></i>Tarik / Perbarui dari Data Pegawai
+                    </button>
+                    <button class="btn btn-sm btn-success" onclick="AnjabApp.exportPegawaiExcel()" type="button">
+                        <i class="fas fa-file-excel me-1"></i>Export Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Bar -->
+            <div class="row g-3 mb-3" id="ajb-pegawai-summary-row"></div>
+
+            <!-- Filter & Tabel -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-light"><i class="fas fa-search text-muted"></i></span>
+                                <input class="form-control" id="ajb-filter-peg-search"
+                                    oninput="AnjabApp.renderPegawaiTable(true)"
+                                    placeholder="Cari Nama, NIP, NIK, Pangkat, atau Jabatan..." type="text" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select form-select-sm fw-semibold" id="ajb-filter-peg-kat"
+                                onchange="AnjabApp.renderPegawaiTable(true)">
+                                <option value="ALL">Semua Kelompok Jabatan</option>
+                                <option value="Kepala Sekolah">Kepala Sekolah</option>
+                                <option value="Guru">Guru (Mapel &amp; BK)</option>
+                                <option value="Tendik">Tendik (Kepala TU &amp; Staf TU)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select form-select-sm fw-semibold" id="ajb-filter-peg-status"
+                                onchange="AnjabApp.renderPegawaiTable(true)">
+                                <option value="ALL">Semua Status Pegawai</option>
+                                <option value="PNS">PNS</option>
+                                <option value="PPPK">PPPK</option>
+                                <option value="PPPK Paruh Waktu">PPPK Paruh Waktu</option>
+                                <option value="PPPK Pusat">PPPK Pusat</option>
+                                <option value="Non-ASN">Non-ASN / Honorer</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-striped align-middle mb-0 small">
+                            <thead class="table-primary text-center">
+                                <tr>
+                                    <th style="width: 45px;">No</th>
+                                    <th class="text-start">Nama Lengkap, NIP &amp; NIK</th>
+                                    <th class="text-start">Status &amp; Pangkat/Gol. Terakhir</th>
+                                    <th class="text-start">Jabatan Terakhir (SiMPeEL) &amp; Pendidikan</th>
+                                    <th class="text-start">Penempatan Formasi AnJab</th>
+                                    <th>JTM &amp; Tugas Tambahan</th>
+                                    <th style="width: 115px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ajb-tbody-pegawai"></tbody>
+                        </table>
+                    </div>
+                    <div id="ajb-pagination-pegawai"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= TAB 3: MASTER FORMASI (JABATAN, ROMBEL, MAPEL) ======================= -->
+        <div class="ajb-main-pane d-none" id="ajb-pane-master">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="btn-group btn-group-sm flex-wrap" role="group">
+                        <button class="btn btn-primary fw-bold" id="ajb-mbtn-jabatan"
+                            onclick="AnjabApp.switchMasterSubTab('jabatan')" type="button">
+                            <i class="fas fa-briefcase me-1"></i>1. Master Jabatan
+                        </button>
+                        <button class="btn btn-outline-primary fw-bold" id="ajb-mbtn-rombel"
+                            onclick="AnjabApp.switchMasterSubTab('rombel')" type="button">
+                            <i class="fas fa-door-open me-1"></i>2. Rombel &amp; Kelas
+                        </button>
+                        <button class="btn btn-outline-primary fw-bold" id="ajb-mbtn-mapel"
+                            onclick="AnjabApp.switchMasterSubTab('mapel')" type="button">
+                            <i class="fas fa-book-open me-1"></i>3. Mata Pelajaran
+                        </button>
+                    </div>
+                    <button class="btn btn-sm btn-info text-white fw-bold"
+                        onclick="AnjabApp.switchMainTab('matriks')" type="button">
+                        Lanjut ke Matriks Kebutuhan <i class="fas fa-arrow-right ms-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SUB-TAB MASTER 1: JABATAN -->
+            <div id="ajb-mpane-jabatan">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <h6 class="m-0 fw-bold text-primary">Master Data Jabatan (Kepala Sekolah, Guru, &amp; Tendik)</h6>
+                            <small class="text-muted">Menjadi acuan pada pemetaan pegawai SiMPeEL, dokumen 16 Poin ANJAB, dan Peta Jabatan.</small>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <select class="form-select form-select-sm fw-bold" id="ajb-filter-jab-kat"
+                                onchange="AnjabApp.renderJabatanTable(true)" style="width: auto;">
+                                <option value="ALL">Semua Kelompok</option>
+                                <option value="Kepala Sekolah">Kepala Sekolah</option>
+                                <option value="Guru">Guru (Mapel &amp; BK)</option>
+                                <option value="Tendik">Tendik (Kepala TU &amp; Staf TU)</option>
+                            </select>
+                            <button class="btn btn-sm btn-primary fw-bold"
+                                onclick="AnjabApp.openJabatanModal('')" type="button">
+                                <i class="fas fa-plus me-1"></i>Tambah Jabatan
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle mb-0 small">
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th style="width: 45px;">No</th>
+                                        <th class="text-start">Kelompok &amp; Sub-Jenis</th>
+                                        <th class="text-start">Nama Jabatan SK / Regulasi</th>
+                                        <th class="text-start">Nama Jabatan Tugas</th>
+                                        <th>Kelas</th>
+                                        <th class="text-start">Kualifikasi Pendidikan Minimal</th>
+                                        <th>K / B</th>
+                                        <th style="width: 95px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ajb-tbody-jabatan"></tbody>
+                            </table>
+                        </div>
+                        <div id="ajb-pagination-jabatan"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB MASTER 2: ROMBEL -->
+            <div class="d-none" id="ajb-mpane-rombel">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <h6 class="m-0 fw-bold text-primary">Master Data Rombel &amp; Kelas</h6>
+                            <small class="text-muted">Otomatis menjadi kolom pengali alokasi JP pada Matriks Kebutuhan Guru (mendukung SMA/SMK/SLB/SMP/SD).</small>
+                        </div>
+                        <button class="btn btn-sm btn-primary fw-bold" onclick="AnjabApp.openRombelModal('')" type="button">
+                            <i class="fas fa-plus me-1"></i>Tambah Kelompok Rombel
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle mb-0 small">
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th style="width: 45px;">No</th>
+                                        <th>Kode Kelas</th>
+                                        <th class="text-start">Nama Kelas / Kelompok Rombel</th>
+                                        <th>Tingkat</th>
+                                        <th class="text-start">Program / Konsentrasi Keahlian</th>
+                                        <th>Jumlah Rombel</th>
+                                        <th>Jumlah Siswa</th>
+                                        <th style="width: 95px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ajb-tbody-rombel"></tbody>
+                            </table>
+                        </div>
+                        <div id="ajb-pagination-rombel"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB MASTER 3: MAPEL -->
+            <div class="d-none" id="ajb-mpane-mapel">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <h6 class="m-0 fw-bold text-primary">Master Data Mata Pelajaran</h6>
+                            <small class="text-muted">Kelola mata pelajaran standar nasional, peminatan SMA, kejuruan SMK, maupun muatan lokal.</small>
+                        </div>
+                        <button class="btn btn-sm btn-primary fw-bold" onclick="AnjabApp.openMapelModal('')" type="button">
+                            <i class="fas fa-plus me-1"></i>Tambah Mata Pelajaran
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle mb-0 small">
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th style="width: 45px;">No</th>
+                                        <th>Kode</th>
+                                        <th class="text-start">Nama Mata Pelajaran</th>
+                                        <th>Kelompok Mapel</th>
+                                        <th class="text-start">Jabatan Guru Terhubung</th>
+                                        <th style="width: 95px;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ajb-tbody-mapel"></tbody>
+                            </table>
+                        </div>
+                        <div id="ajb-pagination-mapel"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= TAB 4: MATRIKS KEBUTUHAN & REGULASI ======================= -->
+        <div class="ajb-main-pane d-none" id="ajb-pane-matriks">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="btn-group btn-group-sm flex-wrap" role="group">
+                        <button class="btn btn-primary fw-bold" id="ajb-matbtn-guru"
+                            onclick="AnjabApp.switchMatriksSubTab('guru')" type="button">
+                            <i class="fas fa-chalkboard-teacher me-1"></i>1. Kebutuhan Guru
+                        </button>
+                        <button class="btn btn-outline-primary fw-bold" id="ajb-matbtn-tendik"
+                            onclick="AnjabApp.switchMatriksSubTab('tendik')" type="button">
+                            <i class="fas fa-user-cog me-1"></i>2. Kebutuhan Tendik &amp; Kepsek
+                        </button>
+                        <button class="btn btn-outline-primary fw-bold" id="ajb-matbtn-regulasi"
+                            onclick="AnjabApp.switchMatriksSubTab('regulasi')" type="button">
+                            <i class="fas fa-sliders-h me-1"></i>3. Standar Regulasi &amp; Parameter KOP
+                        </button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm btn-success" onclick="AnjabApp.exportKurikulumExcel()" type="button">
+                            <i class="fas fa-file-excel me-1"></i>Export Matriks (.xlsx)
+                        </button>
+                        <button class="btn btn-sm btn-primary" onclick="AnjabApp.switchMainTab('dokumen')" type="button">
+                            Lihat Dokumen ANJAB <i class="fas fa-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB MATRIKS 1: GURU -->
+            <div id="ajb-matpane-guru">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <h6 class="m-0 fw-bold text-primary">Matriks Alokasi JP &amp; Kebutuhan Guru</h6>
+                            <small class="text-muted">Isi angka <strong>JP per Minggu untuk 1 Rombel</strong> pada tiap kolom kelas; sistem otomatis menghitung Kebutuhan Guru (K).</small>
+                        </div>
+                        <span class="badge bg-light text-dark border px-3 py-2" id="ajb-matriks-info-rombel">Total: 0 Rombel • 0 Siswa</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle mb-0 small" id="ajb-table-matriks-guru">
+                                <thead id="ajb-thead-matriks-guru"></thead>
+                                <tbody id="ajb-tbody-matriks-guru"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB MATRIKS 2: TENDIK & KEPSEK -->
+            <div class="d-none" id="ajb-matpane-tendik">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="m-0 fw-bold text-primary">Matriks Analisis Kebutuhan Tenaga Kependidikan (Tendik) &amp; Kepala Sekolah</h6>
+                        <small class="text-muted">Perhitungan kebutuhan berdasarkan total Waktu Kerja Efektif tahunan dibagi standar jam kerja efektif ASN (1.250 Jam/Tahun).</small>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle mb-0 small">
+                                <thead class="table-light text-center">
+                                    <tr>
+                                        <th style="width: 45px;">No</th>
+                                        <th>Kelompok</th>
+                                        <th class="text-start">Nama Jabatan</th>
+                                        <th>Kelas</th>
+                                        <th>Uraian Tugas</th>
+                                        <th>Waktu Efektif (Jam/Thn)</th>
+                                        <th>ABK Desimal</th>
+                                        <th class="table-primary">Kebutuhan (K)</th>
+                                        <th>Ada (B)</th>
+                                        <th>Selisih (+/-)</th>
+                                        <th>Rincian ABK</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ajb-tbody-matriks-tendik"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB MATRIKS 3: REGULASI & PARAMETER DOKUMEN ANJAB -->
+            <div class="d-none" id="ajb-matpane-regulasi">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="m-0 fw-bold text-primary">Parameter Regulasi Kurikulum, Jam Efektif ABK, &amp; Pelengkap Dokumen ANJAB</h6>
+                        <small class="text-muted">Nama Sekolah, Instansi, OPD/Dinas, Alamat, Kontak, Logo, serta Nama/NIP Kepala Sekolah otomatis diambil dari menu <strong>Pengaturan SiMPeEL</strong>.</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-light border small mb-4" id="ajb-cfg-simpeel-preview"></div>
+                        <form onsubmit="AnjabApp.saveRegulasiAndUnitConfig(event)">
+                            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">A. Standar Regulasi Kurikulum &amp; Jam Efektif ABK</h6>
+                            <div class="row g-3 mb-4 small">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Beban Mengajar Minimal 1 Guru (JP/Minggu)</label>
+                                    <input class="form-control form-control-sm fw-bold" id="ajb-reg-min-jtm" max="40" min="12" type="number" value="24" />
+                                    <div class="form-text">Standar PP 19/2017 &amp; Permendikbud 15/2018: 24 JP/minggu.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Batas Maksimal Mengajar 1 Guru (JP/Minggu)</label>
+                                    <input class="form-control form-control-sm fw-bold" id="ajb-reg-max-jtm" max="60" min="24" type="number" value="40" />
+                                    <div class="form-text">Batas tatap muka maksimal: 40 JP/minggu.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Skema Konversi Total JP ke Jumlah Guru</label>
+                                    <select class="form-select form-select-sm fw-bold" id="ajb-reg-mode-guru">
+                                        <option value="CEIL_24">Kelipatan 24 JP (&gt;24 JP = 2 Guru, &gt;48 JP = 3 Guru)</option>
+                                        <option value="RANGE_24_40">Rentang Toleransi 24–36 JP (&gt;36 JP = 2 Guru)</option>
+                                        <option value="ROUND_24">Pembulatan Rasio Terdekat (Round Total JP / 24)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Standar Rasio Siswa per 1 Guru BK</label>
+                                    <input class="form-control form-control-sm fw-bold" id="ajb-reg-rasio-bk" max="300" min="50" type="number" value="150" />
+                                    <div class="form-text">Standar konselor sekolah: 1 Guru BK per 150 siswa.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Jam Kerja Efektif Tahunan ASN (Pembagi ABK)</label>
+                                    <input class="form-control form-control-sm fw-bold" id="ajb-reg-jam-efektif" max="1500" min="1000" type="number" value="1250" />
+                                    <div class="form-text">Permenpan-RB No. 1 Tahun 2020: 1.250 Jam/Tahun.</div>
+                                </div>
+                            </div>
+
+                            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">B. Atribut Pelengkap Unit Kerja (Poin 2 &amp; Poin 3 Dokumen ANJAB)</h6>
+                            <div class="row g-3 small">
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">Kode / Singkatan Sekolah</label>
+                                    <input class="form-control form-control-sm" id="ajb-cfg-kode-sekolah" placeholder="Contoh: SMAN 15 Tebo" type="text" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">NPSN</label>
+                                    <input class="form-control form-control-sm" id="ajb-cfg-npsn" placeholder="Nomor NPSN" type="text" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label fw-bold">Jenjang</label>
+                                    <select class="form-select form-select-sm" id="ajb-cfg-jenjang">
+                                        <option value="SMA">SMA</option>
+                                        <option value="SMK">SMK</option>
+                                        <option value="SLB">SLB</option>
+                                        <option value="SMP">SMP</option>
+                                        <option value="SD">SD</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label fw-bold">Status</label>
+                                    <select class="form-select form-select-sm" id="ajb-cfg-status-sekolah">
+                                        <option value="Negeri">Negeri</option>
+                                        <option value="Swasta">Swasta</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label fw-bold">Kabupaten / Kota</label>
+                                    <input class="form-control form-control-sm" id="ajb-cfg-kabupaten" placeholder="Kab. Tebo" type="text" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Kurikulum Aktif</label>
+                                    <input class="form-control form-control-sm" id="ajb-cfg-kurikulum" placeholder="Kurikulum Merdeka" type="text" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">c. Administrator (Bidang Pembinaan)</label>
+                                    <input class="form-control form-control-sm" id="ajb-cfg-administrator" placeholder="Bidang Pembinaan GTK SMA" type="text" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">d. Pengawas (Seksi / Subbag)</label>
+                                    <input class="form-control form-control-sm" id="ajb-cfg-pengawas" placeholder="Seksi GTK SMA" type="text" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Nama Kepala Tata Usaha (Kasubbag TU)</label>
+                                    <input class="form-control form-control-sm" id="ajb-cfg-kasubbag-nama" placeholder="Opsional / terisi otomatis" type="text" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">NIP Kepala Tata Usaha (Kasubbag TU)</label>
+                                    <input class="form-control form-control-sm" id="ajb-cfg-kasubbag-nip" placeholder="Opsional / terisi otomatis" type="text" />
+                                </div>
+                            </div>
+
+                            <div class="text-end mt-4 pt-3 border-top">
+                                <button class="btn btn-primary fw-bold px-4" type="submit">
+                                    <i class="fas fa-save me-1"></i>Simpan Parameter &amp; Hitung Ulang Matriks
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= TAB 5: DOKUMEN 16 POIN ANJAB & ABK ======================= -->
+        <div class="ajb-main-pane d-none" id="ajb-pane-dokumen">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="btn-group btn-group-sm flex-wrap" role="group">
+                        <button class="btn btn-primary fw-bold" id="ajb-dokbtn-kepsek"
+                            onclick="AnjabApp.switchAnjabTopTab('Kepala Sekolah')" type="button">
+                            <i class="fas fa-user-tie me-1"></i>Kepala Sekolah
+                        </button>
+                        <button class="btn btn-outline-primary fw-bold" id="ajb-dokbtn-guru"
+                            onclick="AnjabApp.switchAnjabTopTab('Guru')" type="button">
+                            <i class="fas fa-chalkboard-teacher me-1"></i>Guru
+                        </button>
+                        <button class="btn btn-outline-primary fw-bold" id="ajb-dokbtn-tendik"
+                            onclick="AnjabApp.switchAnjabTopTab('Tendik')" type="button">
+                            <i class="fas fa-users-cog me-1"></i>Tendik
+                        </button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm btn-warning text-dark fw-bold"
+                            onclick="AnjabApp.openEditAnjabModal()" type="button">
+                            <i class="fas fa-edit me-1"></i>Edit Uraian ANJAB &amp; ABK
+                        </button>
+                        <button class="btn btn-sm btn-dark fw-bold" onclick="AnjabApp.printActiveAnjab()" type="button">
+                            <i class="fas fa-print me-1"></i>Cetak / PDF
+                        </button>
+                        <button class="btn btn-sm btn-success fw-bold" onclick="AnjabApp.exportSingleAnjabExcel()" type="button">
+                            <i class="fas fa-file-excel me-1"></i>Export Excel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-3">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light py-2 px-3 d-flex align-items-center justify-content-between">
+                            <span class="small fw-bold text-uppercase text-secondary" id="ajb-dok-left-title">Daftar Jabatan</span>
+                            <span class="badge bg-secondary" id="ajb-dok-left-count">0</span>
+                        </div>
+                        <div class="list-group list-group-flush" id="ajb-dok-jabatan-list"
+                            style="max-height: 680px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+                <div class="col-lg-9">
+                    <div class="anjab-sheet shadow-sm" id="ajb-dok-viewer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======================= TAB 6: PETA JABATAN & NOMENKLATUR ======================= -->
+        <div class="ajb-main-pane d-none" id="ajb-pane-peta">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button class="btn btn-primary fw-bold" id="ajb-petabtn-bagan"
+                            onclick="AnjabApp.switchPetaSubTab('bagan')" type="button">
+                            <i class="fas fa-sitemap me-1"></i>1. Bagan Peta Jabatan
+                        </button>
+                        <button class="btn btn-outline-primary fw-bold" id="ajb-petabtn-nomenklatur"
+                            onclick="AnjabApp.switchPetaSubTab('nomenklatur')" type="button">
+                            <i class="fas fa-table me-1"></i>2. Daftar Nomenklatur Jabatan
+                        </button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-sm btn-dark fw-bold" onclick="AnjabApp.printPetaOrNomenklatur()" type="button">
+                            <i class="fas fa-print me-1"></i>Cetak / PDF
+                        </button>
+                        <button class="btn btn-sm btn-success fw-bold" onclick="AnjabApp.exportPetaExcel()" type="button">
+                            <i class="fas fa-file-excel me-1"></i>Export Excel (.xlsx)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm org-tree-container p-4 overflow-auto" id="ajb-petapane-bagan">
+                <div id="ajb-peta-bagan-content" style="min-width: 920px; margin: 0 auto;"></div>
+            </div>
+
+            <div class="card shadow-sm p-4 d-none" id="ajb-petapane-nomenklatur">
+                <div class="text-center border-bottom pb-3 mb-3">
+                    <h6 class="fw-bold text-dark text-uppercase mb-1">
+                        DAFTAR NOMENKLATUR JABATAN, KUALIFIKASI PENDIDIKAN, TUGAS JABATAN DAN JUMLAH KEBUTUHAN BERDASARKAN ABK
+                    </h6>
+                    <div class="small fw-bold text-secondary" id="ajb-nomenklatur-unit-subtitle"></div>
+                </div>
+                <div class="table-responsive">
+                    <table class="ajb-nomenklatur-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 42px;">NO</th>
+                                <th style="width: 190px;">JABATAN KEPALA SEKOLAH / PENGAWAS TU</th>
+                                <th style="width: 210px;">JABATAN PELAKSANA DAN FUNGSIONAL GURU</th>
+                                <th style="width: 60px;">KELAS</th>
+                                <th style="width: 210px;">KUALIFIKASI PENDIDIKAN</th>
+                                <th>TUGAS JABATAN (IKHTISAR)</th>
+                                <th style="width: 90px;">KEBUTUHAN (K)</th>
+                                <th style="width: 80px;">ADA (B)</th>
+                                <th style="width: 70px;">+/-</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ajb-tbody-nomenklatur"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

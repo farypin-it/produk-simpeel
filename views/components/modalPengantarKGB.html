@@ -1,0 +1,213 @@
+<!-- =========================================================================
+     MODAL USULAN BERKALA (KGB) & SURAT PENGANTAR RESMI
+     ========================================================================= -->
+
+<!-- 1. MODAL SYARAT & PENGAJUAN BERKALA -->
+<div aria-hidden="true" class="modal fade" id="modalAjukanKGB" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header kgb-modal-header-purple text-white py-3">
+                <div>
+                    <h6 class="modal-title fw-bold mb-0">
+                        <i class="fas fa-paper-plane me-2"></i>Usulkan Kenaikan Gaji Berkala (KGB)
+                    </h6>
+                    <small class="text-white-50">Pastikan kelengkapan berkas persyaratan sebelum memasukkan ke Surat Pengantar</small>
+                </div>
+                <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body">
+                <input id="ajukanKgbNip" type="hidden" />
+                <input id="ajukanKgbTmtBaru" type="hidden" />
+
+                <!-- Ringkasan Pegawai -->
+                <div class="p-3 rounded-3 bg-light border mb-3 small">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="text-muted">Nama Pegawai</div>
+                            <div class="fw-bold text-dark fs-6" id="ajukanKgbNama">-</div>
+                            <div class="text-muted" id="ajukanKgbNipLabel">NIP: -</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-muted">Pangkat / Golongan &amp; Jabatan</div>
+                            <div class="fw-semibold text-dark" id="ajukanKgbGol">-</div>
+                            <div class="text-muted" id="ajukanKgbJabatan">-</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted">Gaji Pokok Terakhir</div>
+                            <div class="fw-bold text-dark" id="ajukanKgbGapok">-</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted">TMT KGB Lalu</div>
+                            <div class="fw-semibold text-dark" id="ajukanKgbTmtLalu">-</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-muted">TMT KGB Baru</div>
+                            <div class="fw-bold text-danger" id="ajukanKgbTmtBaruLabel">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Persyaratan Usulan Berkala (5 Poin) -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-2">
+                        <span class="fw-bold text-dark">
+                            <i class="fas fa-clipboard-check text-primary me-2"></i>Persyaratan Usulan Kenaikan Gaji Berkala (KGB)
+                        </span>
+                    </div>
+                    <div class="card-body py-2">
+                        <ol class="list-group list-group-numbered list-group-flush small mb-0">
+                            <li class="list-group-item d-flex align-items-start gap-2 px-1 py-2">
+                                <span class="ms-1"><strong>Surat Pengantar Kepala Sekolah</strong></span>
+                            </li>
+                            <li class="list-group-item d-flex align-items-start gap-2 px-1 py-2">
+                                <span class="ms-1"><strong>Fotokopi SK Berkala Terakhir dilegalisir (dileges)</strong></span>
+                            </li>
+                            <li class="list-group-item d-flex align-items-start gap-2 px-1 py-2">
+                                <span class="ms-1"><strong>Fotokopi SK Pangkat Terakhir</strong></span>
+                            </li>
+                            <li class="list-group-item d-flex align-items-start gap-2 px-1 py-2">
+                                <span class="ms-1"><strong>Fotokopi SK Jabatan Terakhir</strong> <span class="text-muted">(jika menduduki jabatan tertentu)</span></span>
+                            </li>
+                            <li class="list-group-item d-flex align-items-start gap-2 px-1 py-2">
+                                <span class="ms-1"><strong>Fotokopi SKP 1 Tahun Terakhir</strong></span>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2 d-flex justify-content-between flex-wrap gap-2">
+                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal" type="button">Batal</button>
+                <button class="btn btn-sm btn-kgb-submit fw-bold px-3" id="btnKonfirmasiAjukanKGB" onclick="konfirmasiAjukanKGB()" type="button">
+                    <i class="fas fa-paper-plane me-1"></i>Usulkan KGB &amp; Masukkan Data ke Pengantar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. MODAL DAFTAR PEGAWAI DALAM SURAT PENGANTAR KGB -->
+<div aria-hidden="true" class="modal fade" id="modalLihatPengantarKGB" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header kgb-modal-header-purple text-white py-3">
+                <div>
+                    <h6 class="modal-title fw-bold mb-0">
+                        <i class="fas fa-envelope-open-text me-2"></i>Daftar Surat Pengantar Kenaikan Gaji Berkala (KGB)
+                    </h6>
+                    <small class="text-white-50">Pegawai yang berstatus "Sedang Diusulkan" otomatis masuk dalam lampiran Surat Pengantar resmi</small>
+                </div>
+                <button aria-label="Close" class="btn-close btn-close-white" data-bs-dismiss="modal" type="button"></button>
+            </div>
+            <div class="modal-body small">
+                <!-- Pengaturan Ringkas Kepala Surat Pengantar -->
+                <div class="p-3 rounded-3 bg-light border mb-3">
+                    <div class="fw-bold text-primary mb-2">
+                        <i class="fas fa-file-signature me-1"></i>Keterangan Surat Pengantar (Format Resmi Tata Naskah Dinas)
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label mb-1 fw-bold">Nomor Surat Pengantar</label>
+                            <input class="form-control form-control-sm" id="kgbPengantarNomor" oninput="simpanMetaPengantarKGBDebounce()" placeholder="800.1.11.13/    /SMAN 1/XII/2026" type="text" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label mb-1 fw-bold">Tujuan (Yth.)</label>
+                            <input class="form-control form-control-sm" id="kgbPengantarTujuan" oninput="simpanMetaPengantarKGBDebounce()" placeholder="Kepala Dinas Pendidikan" type="text" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label mb-1 fw-bold">Instansi / Wilayah Tujuan (Baris 2)</label>
+                            <input class="form-control form-control-sm" id="kgbPengantarWilayah" oninput="simpanMetaPengantarKGBDebounce()" placeholder="Contoh: Provinsi Jambi / Kabupaten Bungo" type="text" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1 fw-bold">Di (Kota / Tempat Tujuan)</label>
+                            <input class="form-control form-control-sm" id="kgbPengantarDi" oninput="simpanMetaPengantarKGBDebounce()" placeholder="Tempat" type="text" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1 fw-bold">Tempat Pembuatan Surat</label>
+                            <input class="form-control form-control-sm" id="kgbPengantarTempat" oninput="simpanMetaPengantarKGBDebounce()" placeholder="Contoh: Tebo" type="text" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1 fw-bold">Tanggal Surat</label>
+                            <input class="form-control form-control-sm" id="kgbPengantarTanggal" onchange="onTanggalPengantarKGBChanged()" type="date" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1 fw-bold">Pangkat / Gol. Kepala Sekolah</label>
+                            <input class="form-control form-control-sm" id="kgbPengantarKepsekGol" oninput="simpanMetaPengantarKGBDebounce()" placeholder="Otomatis dari Data Pegawai" type="text" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label mb-1 fw-bold">Keterangan Kolom Tabel</label>
+                            <input class="form-control form-control-sm" id="kgbPengantarKetDefault" oninput="simpanMetaPengantarKGBDebounce()" placeholder="Disampaikan dengan hormat untuk diproses lebih lanjut" type="text" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Pegawai Sedang Diusulkan -->
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="fw-bold text-dark">
+                        <i class="fas fa-users me-1 text-primary"></i>Daftar Pegawai Sedang Diusulkan (<span id="kgbPengantarCountLabel">0</span> Orang)
+                    </div>
+                    <span class="text-muted">Klik tombol <strong>&times;</strong> untuk mengeluarkan pegawai dari pengantar</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-sm align-middle mb-0" id="tblDaftarPengantarKGB">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th style="width: 45px;">No</th>
+                                <th class="text-start">Nama &amp; NIP</th>
+                                <th>Status</th>
+                                <th>Pangkat / Gol.</th>
+                                <th>Jabatan</th>
+                                <th>TMT KGB Baru</th>
+                                <th style="width: 65px;">Hapus</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyDaftarPengantarKGB">
+                            <tr>
+                                <td class="text-center text-muted py-4" colspan="7">Belum ada pegawai yang sedang diusulkan KGB.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2 d-flex justify-content-between flex-wrap gap-2">
+                <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal" type="button">Tutup</button>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-primary fw-bold" id="btnUnduhWordPengantarKGB" onclick="unduhWordPengantarKGB()" type="button">
+                        <i class="fas fa-file-word me-1"></i>Unduh Word (.doc)
+                    </button>
+                    <button class="btn btn-sm btn-primary fw-bold px-3" id="btnCetakPengantarKGB" onclick="bukaPratinjauPengantarKGB()" type="button">
+                        <i class="fas fa-print me-1"></i>Cetak Pengantar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. MODAL PRATINJAU IFRAME SURAT PENGANTAR KGB -->
+<div aria-hidden="true" class="modal fade" id="modalPratinjauPengantarKGB" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 960px;">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white py-2 px-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-file-alt text-info"></i>
+                    <span class="fw-bold small">Pratinjau Surat Pengantar KGB (Format Resmi Tata Naskah Dinas)</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-sm btn-outline-light" onclick="unduhWordPengantarKGB()" type="button">
+                        <i class="fas fa-file-word me-1"></i>Word (.doc)
+                    </button>
+                    <button class="btn btn-sm btn-danger fw-bold" id="btnUnduhPdfPengantarKGB" onclick="unduhPdfPengantarKGB()" type="button">
+                        <i class="fas fa-file-pdf me-1"></i>Unduh PDF
+                    </button>
+                    <button class="btn btn-sm btn-primary fw-bold" onclick="cetakIframePengantarKGB()" type="button">
+                        <i class="fas fa-print me-1"></i>Cetak Langsung
+                    </button>
+                    <button aria-label="Close" class="btn-close btn-close-white ms-1" data-bs-dismiss="modal" type="button"></button>
+                </div>
+            </div>
+            <div class="modal-body p-0 bg-secondary" style="height: 78vh;">
+                <iframe id="iframePratinjauPengantarKGB" style="width: 100%; height: 100%; border: 0; background: #525659;" title="Pratinjau Surat Pengantar KGB"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
