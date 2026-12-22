@@ -27,8 +27,8 @@ const TENANT_CONFIG = {
     "sman19tebo": "https://script.google.com/macros/s/AKfycbwt8_b-x0qJhp3EOBGkN77o3qU4FbjCgydrCAW8XjtoebjsVn28JgOIT_KtM7LFrFPiEg/exec",
     "smkn1tebo": "https",
     "smkn2tebo": "https://script.google.com/macros/s/AKfycbxv3JdoKQWZNfI_KT18g9ze6EPYXtroUGSbkgV1rZEhS92DLdmM05dV5W4l77V80pMHFQ/exec",
-    "slbntebo": "https://script.google.com/macros/s/AKfycbz0x6FJrhjaVC33P-G9fHdiWQ4JI9E_9iYlHL3_jUwGqFUMHt3BAQ4MoqMc8H0d6TOgIQ/exec",
-    "dinas": ""
+    "slbntebo": "https://script.google.com/macros/s/AKfycbzQMXlFXwIm6JyVK6mKpkHxPurNbdBEej2a6pmM95IzMOX36X4PhJa-BViOoGZbjhVz8A/exec",
+    "dinas": "https://"
 };
 
 let API_URL = null;
